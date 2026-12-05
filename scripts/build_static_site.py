@@ -665,7 +665,7 @@ def robot_mind_highlight_html():
     return content_entry_html({
         'title': 'Robot Mind 1',
         'summary': 'A wheeled humanoid robot designed to help with everyday tasks.',
-        'media': '/papers/media/robot-mind-1-cropped.gif',
+        'media': '/papers/media/robot-mind-1-cropped.gif?v=20261205',
         'eager_media': True,
         'media_alt': 'Robot Mind 1 wheeled humanoid robot demo',
         'media_natural': True,

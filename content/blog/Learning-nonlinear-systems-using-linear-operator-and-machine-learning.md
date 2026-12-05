@@ -39,19 +39,19 @@ With disturbances or measurement noise, observed transitions need not satisfy th
 
 A linear baseline predicts the next state using $A\boldsymbol{x}+B\boldsymbol{u}$; an affine baseline also includes an offset. Ordinary least squares fits these coefficients, while ridge regression adds a quadratic penalty. These are useful baselines, but generally cannot represent nonlinear dynamics exactly over a large operating region.
 
-A multilayer perceptron (MLP) instead uses a nonlinear predictor $\boldsymbol{f}_{\boldsymbol{w}}:\mathbb{R}^n\times\mathbb{R}^m\to\mathbb{R}^n$, parameterized by $\boldsymbol{w}\in\mathbb{R}^p$. Define its empirical prediction loss separately from its minimizers:
+A multilayer perceptron (MLP) instead uses a nonlinear predictor $\boldsymbol{f}_{\boldsymbol{\theta}}:\mathbb{R}^n\times\mathbb{R}^m\to\mathbb{R}^n$, parameterized by $\boldsymbol{\theta}\in\mathbb{R}^p$. Define its empirical prediction loss separately from its minimizers:
 
 $$
-\mathcal{L}_N(\boldsymbol{w})=
+\mathcal{L}_N(\boldsymbol{\theta})=
 \frac{1}{N}\sum_{i=1}^{N}
-\left\|\boldsymbol{x}_i^+-\boldsymbol{f}_{\boldsymbol{w}}(\boldsymbol{x}_i,\boldsymbol{u}_i)\right\|_2^2.
+\left\|\boldsymbol{x}_i^+-\boldsymbol{f}_{\boldsymbol{\theta}}(\boldsymbol{x}_i,\boldsymbol{u}_i)\right\|_2^2.
 \label{eq:mlp-loss}
 $$
 
 $$
-\widehat{\boldsymbol{w}}\in
-\operatorname*{arg\,min}_{\boldsymbol{w}\in\mathbb{R}^p}
-\mathcal{L}_N(\boldsymbol{w}).
+\widehat{\boldsymbol{\theta}}\in
+\operatorname*{arg\,min}_{\boldsymbol{\theta}\in\mathbb{R}^p}
+\mathcal{L}_N(\boldsymbol{\theta}).
 \label{eq:empirical-minimizer}
 $$
 
@@ -60,9 +60,9 @@ The latter notation assumes a minimizer exists and allows it to be nonunique. An
 Generalization concerns prediction error on unseen data, not simply the distance between two parameter vectors. Different network parameters can represent the same function. To define a population objective, one must specify a distribution $\rho$ over state-input pairs; for example:
 
 $$
-\mathcal{R}(\boldsymbol{w})=
+\mathcal{R}(\boldsymbol{\theta})=
 \mathbb{E}_{(\boldsymbol{x},\boldsymbol{u})\sim\rho}
-\left\|\boldsymbol{f}(\boldsymbol{x},\boldsymbol{u})-\boldsymbol{f}_{\boldsymbol{w}}(\boldsymbol{x},\boldsymbol{u})\right\|_2^2.
+\left\|\boldsymbol{f}(\boldsymbol{x},\boldsymbol{u})-\boldsymbol{f}_{\boldsymbol{\theta}}(\boldsymbol{x},\boldsymbol{u})\right\|_2^2.
 \label{eq:population-risk}
 $$
 
@@ -73,7 +73,7 @@ A shift in this distribution can change deployment performance even when trainin
 For a differentiable loss, full-batch gradient descent uses
 
 $$
-\boldsymbol{w}_{k+1}=\boldsymbol{w}_k-\alpha_k\nabla\mathcal{L}_N(\boldsymbol{w}_k),
+\boldsymbol{\theta}_{k+1}=\boldsymbol{\theta}_k-\alpha_k\nabla\mathcal{L}_N(\boldsymbol{\theta}_k),
 \label{eq:gd-update}
 $$
 
