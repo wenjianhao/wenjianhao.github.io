@@ -1,0 +1,74 @@
+{
+  "/papers/media/robot-mind-1-cropped.gif": {
+    "src": "/home-media/robot-mind-1-cropped.gif?v=8709075bd0f6",
+    "poster": "/home-media/robot-mind-1-cropped.webp?v=787167d4e1d9",
+    "width": 760,
+    "height": 640,
+    "bytes": 10981261,
+    "original_bytes": 11576274
+  },
+  "/demos/media/flying-car-cliff.gif": {
+    "src": "/home-media/flying-car-cliff.gif?v=13a8ea3ae320",
+    "poster": "/home-media/flying-car-cliff.webp?v=a230c20afacd",
+    "width": 768,
+    "height": 432,
+    "bytes": 11815656,
+    "original_bytes": 12373608
+  },
+  "/papers/media/cards/koopman-mbrl-outdoor-preview.gif": {
+    "src": "/home-media/koopman-mbrl-outdoor-preview.gif?v=38426891dd27",
+    "poster": "/home-media/koopman-mbrl-outdoor-preview.webp?v=0d85f8b72728",
+    "width": 320,
+    "height": 400,
+    "bytes": 7546919,
+    "original_bytes": 7777340
+  },
+  "/projects/media/robot-arm-wood-stove.gif": {
+    "src": "/home-media/robot-arm-wood-stove.gif?v=71bb216e5896",
+    "poster": "/home-media/robot-arm-wood-stove.webp?v=c9e63e8ada47",
+    "width": 768,
+    "height": 432,
+    "bytes": 12931164,
+    "original_bytes": 13961635
+  },
+  "/papers/media/cards/accelerating-sampling-based-control-latest.gif": {
+    "src": "/home-media/accelerating-sampling-based-control-latest.gif?v=abfab90d86e5",
+    "poster": "/home-media/accelerating-sampling-based-control-latest.webp?v=c7ceb089181f",
+    "width": 400,
+    "height": 225,
+    "bytes": 3927349,
+    "original_bytes": 3952167
+  },
+  "/papers/media/cards/cbf-policy-adaptation-rl-latest.gif": {
+    "src": "/home-media/cbf-policy-adaptation-rl-latest.gif?v=e33e38aa2a33",
+    "poster": "/home-media/cbf-policy-adaptation-rl-latest.webp?v=2cbf3692c2d8",
+    "width": 400,
+    "height": 225,
+    "bytes": 14473293,
+    "original_bytes": 14481789
+  },
+  "/papers/media/time-varying-koopman-states-inset.gif": {
+    "src": "/home-media/time-varying-koopman-states-inset.gif?v=c3ccece13762",
+    "poster": "/home-media/time-varying-koopman-states-inset.webp?v=9103fc3c7fbb",
+    "width": 480,
+    "height": 413,
+    "bytes": 1527601,
+    "original_bytes": 1732410
+  },
+  "/papers/media/cards/deep-learning-koopman-representation-control-cropped.gif": {
+    "src": "/home-media/deep-learning-koopman-representation-control-cropped.gif?v=3dec6df4e832",
+    "poster": "/home-media/deep-learning-koopman-representation-control-cropped.webp?v=7efe272df771",
+    "width": 304,
+    "height": 342,
+    "bytes": 5183620,
+    "original_bytes": 5280872
+  },
+  "/papers/media/distributed-koopman-partial-trajectories-titled.gif": {
+    "src": "/home-media/distributed-koopman-partial-trajectories-titled.gif?v=1fe78be39437",
+    "poster": "/home-media/distributed-koopman-partial-trajectories-titled.webp?v=95e1282da533",
+    "width": 640,
+    "height": 600,
+    "bytes": 1115732,
+    "original_bytes": 1284011
+  }
+}

@@ -14,7 +14,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link href="/css/bootstrap.min.css?v=20261111b" rel="stylesheet">
-  <link href="/css/site.css?v=2d5ab95afb1d" rel="stylesheet">
+  <link href="/css/site.css?v=5d010a74ad3e" rel="stylesheet">
+  <link href="/css/blog.css?v=3f12448bb89e" rel="stylesheet">
   <script defer src="/js/media-previews.js"></script>
   
   <script>
@@ -76,7 +77,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 </head>
-<body>
+<body class="blog-post">
   <div class="site-nav-wrap">
     <div class="container">
       <div class="site-nav">
@@ -92,18 +93,24 @@ document.addEventListener('DOMContentLoaded', function() {
       <div class="article-meta"><a href="/">Home</a> / <a href="/projects/">Projects</a></div>
       <h1 class="section-page-title">Automatic Trading Platform</h1>
       <div class="article-submeta">March 2026 · Wenjian Hao</div>
-      <div class="article-content"><ul>
-<li><a href="https://github.com/wenjianhao/Automatical-Trading-Platform">Code</a></li>
-</ul>
-<hr>
-<p>Project goal: Designed and developed an automatic trading platform for quantitative strategy research and execution. The platform integrates data ingestion, signal generation, portfolio construction, risk control, and performance evaluation in a reproducible workflow.</p>
-<p>Platform structure: The platform is organized as a modular pipeline that connects market data collection, preprocessing, feature generation, strategy logic, portfolio construction, execution, and post-trade evaluation. This structure makes it easier to test quantitative ideas in a reproducible manner while keeping research, simulation, and execution components clearly separated.</p>
+      <div class="article-content"><p>An automated trading system needs more than a rule for when to buy or sell. It must turn incoming market data into actionable signals, apply risk controls before submitting orders, and reconcile what actually happened after execution.</p>
+<p>I designed and developed this platform to connect those stages in a modular workflow for quantitative strategy research and execution. Separating data acquisition, strategy logic, and execution makes the system easier to inspect, test, and extend without coupling every component to a particular strategy or broker.</p>
+<p><a href="https://github.com/wenjianhao/Automatical-Trading-Platform">View the source code</a></p>
+<h2 id="system-architecture">System architecture</h2>
+<p>The platform is organized into three stages: data acquisition, a strategy engine, and an execution layer. The diagram below shows how information moves through the system and how execution records feed back into the data workflow.</p>
 <figure style="text-align: center;">
   <img src="/projects/pics/trading_flow_chart.png?v=be81f56a" alt="Automatic trading platform flow chart" style="max-width: 100%; height: auto;">
   <figcaption><em>Fig. 1: Automatic trading platform architecture.</em></figcaption>
 </figure>
-<p>The architecture highlights how raw market data flows through the research and execution stack. Historical and live data first enter the data management layer, where they are cleaned and transformed into features for signal generation. The strategy layer then produces trading decisions, which are filtered by portfolio and risk modules before being sent to execution components.</p>
-<p>The final stage of the platform focuses on monitoring and evaluation. Orders, positions, and performance metrics are tracked continuously so that strategies can be diagnosed, compared, and refined over time. This design supports both rapid prototyping of new trading ideas and disciplined deployment with clear risk-control checkpoints.</p></div>
+<h3 id="data-acquisition">Data acquisition</h3>
+<p>Market data is requested for the selected symbols and timeframes, cleaned, and stored for downstream use. Keeping this stage separate gives the strategy engine a consistent input and makes data-processing issues easier to distinguish from strategy behavior.</p>
+<h3 id="strategy-engine">Strategy engine</h3>
+<p>User-defined rules are evaluated against the processed data. When the trading criteria are satisfied, the engine generates trade commands; otherwise, it continues evaluating incoming observations. Signal generation is kept separate from order submission so that strategy logic can be examined independently of execution.</p>
+<h3 id="risk-controls-and-execution">Risk controls and execution</h3>
+<p>Trade commands pass through risk management before reaching the broker interface. The execution layer submits orders, monitors their status, and updates portfolio records after fills are confirmed. Distinguishing an intended trade from a confirmed fill is essential for keeping the system&#x27;s records aligned with execution outcomes.</p>
+<h2 id="feedback-and-evaluation">Feedback and evaluation</h2>
+<p>The platform logs trade activity and records performance for subsequent review. This feedback connects the decisions made by the strategy engine with the outcomes produced by the execution layer, supporting diagnosis and iteration across the workflow.</p>
+<p>The project&#x27;s contribution is the integration of these components into a transparent research and execution pipeline. It provides a structure for evaluating strategies and refining their implementation; it does not, by itself, establish the profitability of any particular strategy.</p></div>
       
     </div>
   </div>

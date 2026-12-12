@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>Flying-car control with K-MBRL | Wenjian Hao</title>
+  <meta name="description" content="Exploring K-MBRL for midair maneuvers, collision avoidance, and soft landings in simulation.">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="/css/bootstrap.min.css?v=20261111b" rel="stylesheet">
+  <link href="/css/site.css?v=5d010a74ad3e" rel="stylesheet">
+  <link href="/css/blog.css?v=3f12448bb89e" rel="stylesheet">
+  <script defer src="/js/media-previews.js"></script>
+  
+  <script>
+(function() {
+  const saved = localStorage.getItem('theme');
+  const media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  const prefersDark = media && media.matches;
+  const theme = saved || (prefersDark ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-theme', theme);
+})();
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const button = document.querySelector('[data-theme-toggle]');
+  const media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  const syncGiscusTheme = () => {
+    const frame = document.querySelector('iframe.giscus-frame');
+    if (!frame) return;
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    frame.contentWindow.postMessage(
+      { giscus: { setConfig: { theme: dark ? 'noborder_dark' : 'noborder_light' } } },
+      'https://giscus.app'
+    );
+  };
+  const syncWithSystem = () => {
+    if (!media || localStorage.getItem('theme')) return;
+    document.documentElement.setAttribute('data-theme', media.matches ? 'dark' : 'light');
+    if (button) applyLabel();
+    syncGiscusTheme();
+  };
+  const applyLabel = () => {
+    if (!button) return;
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    button.innerHTML = dark
+      ? '<i class="bi bi-sun" aria-hidden="true"></i>'
+      : '<i class="bi bi-moon" aria-hidden="true"></i>';
+  };
+  syncWithSystem();
+  applyLabel();
+  if (button) {
+    button.addEventListener('click', function() {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const next = dark ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      applyLabel();
+      syncGiscusTheme();
+    });
+  }
+  if (media) {
+    if (typeof media.addEventListener === 'function') {
+      media.addEventListener('change', syncWithSystem);
+    } else if (typeof media.addListener === 'function') {
+      media.addListener(syncWithSystem);
+    }
+  }
+  setTimeout(syncGiscusTheme, 250);
+});
+</script>
+</head>
+<body class="blog-post">
+  <div class="site-nav-wrap">
+    <div class="container">
+      <div class="site-nav">
+        <div class="site-title"><a href="/">Wenjian Hao</a></div>
+        <div class="site-menu"><a href="/#papers">Research</a><a href="/#projects">Projects</a><a href="/#blog">Blog</a><a href="/#miscellaneous">Miscellaneous</a><button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme"></button></div>
+      </div>
+    </div>
+  </div>
+  
+<div class="container subpage article-page">
+  <div class="row">
+    <div class="col-12">
+      <div class="article-meta"><a href="/">Home</a> / <a href="/#papers">Highlighted Work</a></div>
+      <h1 class="section-page-title">Flying-car control with K-MBRL</h1>
+      <div class="article-submeta">December 2026</div>
+      <div class="article-content"><p>What can a vehicle do once its wheels leave the road? If it unexpectedly becomes airborne, could actively controlling its motion help it recover its orientation and land more gently?</p>
+<p>Inspired by Tesla&#x27;s flying Roadster demonstrations, we explored this question in simulation using our Koopman Model-Based Reinforcement Learning (K-MBRL) algorithm. We started with midair rotations, then extended the experiments to two more challenging situations: jumping over an oncoming vehicle and recovering after going over a cliff.</p>
+<h2 id="from-midair-maneuvers-to-recovery">From midair maneuvers to recovery</h2>
+<p>These scenarios share a common challenge: the controller must shape the vehicle&#x27;s motion before it returns to the ground. Completing a rotation is not enough. The vehicle also needs to approach touchdown with an appropriate orientation and a controlled descent.</p>
+<p>K-MBRL uses learned Koopman dynamics to support policy learning. Here, we use that framework to explore how learning-based control can handle both deliberate airborne maneuvers and recovery from a fall.</p>
+<h2 id="four-scenarios-side-by-side">Four scenarios side by side</h2>
+<p>The 18-second video below brings the experiments together in a 2-by-2 view:</p>
+<video controls autoplay muted loop playsinline preload="metadata" poster="/demos/media/flying-car-2x2.webp" width="1920" height="1080" style="display: block; width: 100%; height: auto; margin: 20px 0;" aria-label="Four K-MBRL vehicle-control simulations in a 2 by 2 layout">
+  <source src="/demos/media/flying-car-2x2.mp4" type="video/mp4">
+  <p>Your browser does not support embedded video. <a href="/demos/media/flying-car-2x2.mp4">Watch the simulation demo</a>.</p>
+</video>
+<ul>
+<li><strong>Single rotation:</strong> complete one midair turn and recover for landing.</li>
+<li><strong>Double rotation:</strong> coordinate two turns while still reaching a suitable landing orientation.</li>
+<li><strong>Collision-avoidance jump:</strong> clear an oncoming vehicle and return to the road.</li>
+<li><strong>Cliff recovery:</strong> regain an upright orientation and control the descent after leaving the road.</li>
+</ul>
+<h2 id="what-the-demonstrations-show">What the demonstrations show</h2>
+<p>The simulated vehicle completes the illustrated maneuvers and lands upright, showing how the same learning framework can be applied to distinct motion-control challenges. The broader motivation is not simply to perform a stunt, but to explore whether active airborne control could offer additional recovery options when a vehicle loses contact with the road.</p>
+<p>These results are a simulation proof of concept, not evidence of improved passenger safety in a real vehicle. Establishing that would require validated vehicle and actuator models, realistic disturbances, and physical testing.</p></div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -13,6 +14,7 @@ STATIC = ROOT / 'static'
 ASSET_VERSION = "20261111b"
 SITE_CSS_VERSION = hashlib.sha256((ROOT / 'css/site.css').read_bytes()).hexdigest()[:12]
 MEDIA_PREVIEWS_VERSION = hashlib.sha256((ROOT / 'js/media-previews.js').read_bytes()).hexdigest()[:12]
+HOME_MEDIA_VERSION = hashlib.sha256((ROOT / 'js/home-media.js').read_bytes()).hexdigest()[:12]
 
 SITE = {
     'title': 'Wenjian Hao',
@@ -538,7 +540,32 @@ def page_shell(title, content, description='', include_math=False, blog_post=Fal
 '''
 
 
+def prepare_home_media(content):
+    manifest = json.loads((STATIC / 'home-media/manifest.json').read_text())
+
+    def replace(match):
+        image = re.search(r'<img\b[^>]*>', match[0])
+        if not image:
+            return match[0]
+        source = re.search(r'''\bsrc=(['"])(.*?)\1''', image[0])
+        item = manifest.get(source[2].partition('?')[0]) if source else None
+        if not item:
+            return match[0]
+        alt = re.search(r'''\balt=(['"])(.*?)\1''', image[0])
+        return (
+            "<picture><source data-home-poster media='(scripting: enabled)' "
+            f"srcset='{escape(item['poster'])}'>"
+            "<img class='entry-media-asset' data-home-gif loading='lazy' "
+            "decoding='async' fetchpriority='low' "
+            f"src='{escape(item['src'])}' width='{item['width']}' height='{item['height']}' "
+            f"alt='{alt[2] if alt else ''}'></picture>"
+        )
+
+    return re.sub(r'<picture>.*?</picture>|<img\b[^>]*>', replace, content, flags=re.S)
+
+
 def home_shell(title, content, description=''):
+    content = prepare_home_media(content)
     nav = ''.join(f'<a href="{href}">{label}</a>' for label, href in SITE['nav'])
     return f'''<!DOCTYPE html>
 <html lang="en">
@@ -557,7 +584,7 @@ def home_shell(title, content, description=''):
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link href="/css/bootstrap.min.css?v={ASSET_VERSION}" rel="stylesheet">
   <link href="/css/site.css?v={SITE_CSS_VERSION}" rel="stylesheet">
-  <script defer src="/js/media-previews.js?v={MEDIA_PREVIEWS_VERSION}"></script>
+  <script defer src="/js/home-media.js?v={HOME_MEDIA_VERSION}"></script>
   {THEME_SCRIPT}
 </head>
 <body>
@@ -673,6 +700,39 @@ def robot_mind_highlight_html():
     }, 'papers', meta="<div class='entry-year'>For more details, visit <a href='https://robot-mind.com/'>robot-mind.com</a>.</div>", title='Robot Mind 1')
 
 
+def robot_arm_project_html():
+    return content_entry_html({
+        'title': 'Robotic arm for wood-stove refilling',
+        'summary': 'We developed a robotic arm to refill wood stoves and simplify everyday heating. The prototype successfully opens the door, loads logs, and closes it, coordinating the full task.',
+        'media': '/projects/media/robot-arm-wood-stove.gif',
+        'media_alt': 'Robotic arm opening a prototype stove, loading logs, and closing the door',
+        'media_natural': True,
+        'entry_class': 'robot-mind-highlight',
+        'full_summary': True,
+    }, 'papers')
+
+
+def flying_car_highlight_html():
+    item = next(item for item in load_entries('demos') if item['slug'] == 'flying-car-control')
+    return content_entry_html({**item, 'entry_class': 'robot-mind-highlight'}, 'demos')
+
+
+def render_demo_detail(entry):
+    body = f'''
+<div class="container subpage article-page">
+  <div class="row">
+    <div class="col-12">
+      <div class="article-meta"><a href="/">Home</a> / <a href="/#papers">Highlighted Work</a></div>
+      <h1 class="section-page-title">{escape(entry['title'])}</h1>
+      <div class="article-submeta">{escape(entry['date_label'])}</div>
+      <div class="article-content">{entry['body_html']}</div>
+    </div>
+  </div>
+</div>
+'''
+    return page_shell(entry['title'], body, entry['summary'], blog_post=True)
+
+
 def render_home_section(section_id, title, items, kind):
     cards = []
     for item in items:
@@ -712,8 +772,11 @@ def render_home_section(section_id, title, items, kind):
         else:
             meta = f"<div class='entry-year'>{item['date_label']}</div>"
         cards.append(content_entry_html({**item, 'summary': summary_text, 'full_summary': False, 'lazy_image': True}, kind, meta))
+        if section_id == 'papers' and kind == 'papers' and item['slug'] == '2026-11-koopman-model-based-reinforcement-learning':
+            cards.append(robot_arm_project_html())
     if section_id == 'papers' and kind == 'papers':
         cards.insert(0, robot_mind_highlight_html())
+        cards.insert(1, flying_car_highlight_html())
     return f"<section id='{section_id}' class='content-section'><h2>{escape(title)}</h2>{''.join(cards)}</section>"
 
 
@@ -771,7 +834,7 @@ def render_detail(entry):
   </div>
 </div>
 '''
-    return page_shell(title, body, entry['summary'], include_math=entry['math'], blog_post=entry['section'] == 'blog')
+    return page_shell(title, body, entry['summary'], include_math=entry['math'], blog_post=True)
 
 
 def render_comments(entry):
@@ -890,6 +953,9 @@ def main():
 
     for entry in papers + projects + blogs + misc:
         write_file(ROOT / entry['section'] / entry['slug'] / 'index.html', render_detail(entry))
+
+    for entry in load_entries('demos'):
+        write_file(ROOT / 'demos' / entry['slug'] / 'index.html', render_demo_detail(entry))
 
     write_file(ROOT / '404.html', page_shell('404', '<div class="container subpage"><div class="row"><div class="col-12"><h1 class="section-page-title">404</h1><p>Page not found.</p></div></div></div>', 'Page not found'))
 
