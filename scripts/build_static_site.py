@@ -542,6 +542,7 @@ def page_shell(title, content, description='', include_math=False, blog_post=Fal
 
 def prepare_home_media(content):
     manifest = json.loads((STATIC / 'home-media/manifest.json').read_text())
+    stills = json.loads((STATIC / 'home-media/images.json').read_text())
 
     def replace(match):
         image = re.search(r'<img\b[^>]*>', match[0])
@@ -550,6 +551,9 @@ def prepare_home_media(content):
         source = re.search(r'''\bsrc=(['"])(.*?)\1''', image[0])
         item = manifest.get(source[2].partition('?')[0]) if source else None
         if not item:
+            still = stills.get(source[2].partition('?')[0]) if source else None
+            if still:
+                return match[0].replace(source[2], escape(still['src']))
             return match[0]
         alt = re.search(r'''\balt=(['"])(.*?)\1''', image[0])
         return (

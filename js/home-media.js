@@ -1,4 +1,8 @@
 (() => {
+  // Cache only versioned homepage media, never HTML or article content.
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/home-media-worker.js').catch(() => {});
+  }
   const images = [...document.querySelectorAll('img[data-home-gif]')];
   if (!images.length) return;
 
