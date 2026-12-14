@@ -4,6 +4,7 @@ date: 2022-08-01T00:00:00Z
 project_period: "2022-08 to Present"
 author: Wenjian Hao
 project_group: "Funded Research Projects"
+summary: "RefleXAI develops control methods that help uncrewed vessels respond quickly to changing conditions and explain their actions."
 media: "/projects/media/reflexai.png"
 ---
 

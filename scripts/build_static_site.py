@@ -19,17 +19,12 @@ HOME_MEDIA_VERSION = hashlib.sha256((ROOT / 'js/home-media.js').read_bytes()).he
 SITE = {
     'title': 'Wenjian Hao',
     'tagline': ('Ph.D. candidate', 'Purdue, AAE'),
-    'intro_text': (
-        'I am a Ph.D. candidate in the School of Aeronautics and Astronautics at Purdue University, advised by Dr. '
-        'Shaoshuai Mou. My research focuses on learning-based control for autonomous robots; data-driven modeling '
-        'of nonlinear dynamics using globally linear representations; data-efficient reinforcement learning; '
-        'optimal, safety-critical, and sampling-based control; and multi-agent systems.'
-    ),
+    'url': 'https://' + (STATIC / 'CNAME').read_text().strip(),
+    'intro_text': 'I am a Ph.D. candidate in the School of Aeronautics and Astronautics at Purdue University, advised by Dr. Shaoshuai Mou.',
     'bio': (
-        'I am a Ph.D. candidate in the School of Aeronautics and Astronautics at Purdue University, advised by Dr. '
-        'Shaoshuai Mou. My research focuses on learning-based control for autonomous robots; data-driven modeling '
-        'of nonlinear dynamics using globally linear representations; data-efficient reinforcement learning; '
-        'optimal, safety-critical, and sampling-based control; and multi-agent systems.'
+        'My research lies at the intersection of machine learning, control theory, and robotics. '
+        'I develop learning-based control methods that help robots acquire new skills from limited data '
+        'and adapt safely to changing conditions.'
     ),
     'portrait': '/wenjian-hao.jpg',
     'email': 'mailto:haowjz@gmail.com',
@@ -40,7 +35,7 @@ SITE = {
         ('Research', '/#papers'),
         ('Projects', '/#projects'),
         ('Blog', '/#blog'),
-        ('Miscellaneous', '/#miscellaneous'),
+        ('News', '/#news'),
     ],
     'clustrmaps_src': '//clustrmaps.com/map_v2.js?d=D0erRdicXADlNnq7N3E5I-snIw2dC5zoUHb403BYXuk&cl=ffffff&w=a',
     'giscus_repo': 'wenjianhao/wenjianhao.github.io',
@@ -463,7 +458,6 @@ def load_entries(section):
             'summary': summary,
             'home_summary': front.get('home_summary') or (summary if use_abstract else tighten_summary(summary)),
             'full_summary': use_abstract,
-            'home_project_summary': tighten_summary(summary, 96),
             'body_html': rendered,
             'slug': slug,
             'section': section,
@@ -472,8 +466,9 @@ def load_entries(section):
             'math': bool(front.get('math')),
             'pdf_url': pdf_url,
             'additional_demo_url': front.get('additional_demo_url', ''),
-            'code_url': code_url,
+            'code_url': front.get('code_url', code_url),
             'media': front.get('media', ''),
+            'share_image': front.get('share_image'),
             'media_natural': front.get('media_natural', False),
             'home_media': front.get('home_media', ''),
             'home_media_alt': front.get('home_media_alt', ''),
@@ -492,7 +487,25 @@ def load_entries(section):
     return entries
 
 
-def page_shell(title, content, description='', include_math=False, blog_post=False):
+def page_metadata(title, description, path, article=False, image=None):
+    name = escape(SITE['title'])
+    label = escape(title) if path == '/' else f'{escape(title)} | {name}'
+    description = escape(tighten_summary(description or title, 160))
+    image = escape(SITE['url'] + (image or SITE['portrait']))
+    url = escape(SITE['url'] + path)
+    return f'''<title>{label}</title>
+  <meta name="description" content="{description}">
+  <link rel="canonical" href="{url}">
+  <meta property="og:type" content="{'article' if article else 'website'}">
+  <meta property="og:site_name" content="{name}">
+  <meta property="og:title" content="{label}">
+  <meta property="og:description" content="{description}">
+  <meta property="og:url" content="{url}">
+  <meta property="og:image" content="{image}">
+  <meta name="twitter:card" content="{'summary_large_image' if article and not image.endswith(SITE['portrait']) else 'summary'}">'''
+
+
+def page_shell(title, content, description='', include_math=False, blog_post=False, *, path, image=None):
     nav = ''.join(f'<a href="{href}">{label}</a>' for label, href in SITE['nav'])
     math = MATHJAX if include_math else ''
     if include_math and blog_post:
@@ -508,8 +521,7 @@ def page_shell(title, content, description='', include_math=False, blog_post=Fal
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-  <title>{escape(title)} | {escape(SITE['title'])}</title>
-  <meta name="description" content="{escape(description or title)}">
+  {page_metadata(title, description, path, blog_post, image)}
   <link rel="icon" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -520,7 +532,7 @@ def page_shell(title, content, description='', include_math=False, blog_post=Fal
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link href="/css/bootstrap.min.css?v={ASSET_VERSION}" rel="stylesheet">
   <link href="/css/site.css?v={SITE_CSS_VERSION}" rel="stylesheet">
-  {blog_style}
+{blog_style}
   <script defer src="/js/media-previews.js"></script>
   {math}
   {THEME_SCRIPT}
@@ -553,7 +565,15 @@ def prepare_home_media(content):
         if not item:
             still = stills.get(source[2].partition('?')[0]) if source else None
             if still:
-                return match[0].replace(source[2], escape(still['src']))
+                stem = Path(source[2].partition('?')[0]).stem
+                variants = []
+                for width in (360, 660):
+                    path = f'home-media/{stem}-{width}.webp'
+                    version = hashlib.sha256((STATIC / path).read_bytes()).hexdigest()[:12]
+                    variants.append(f'/{path}?v={version} {width}w')
+                attrs = (f"src='{escape(still['src'])}' srcset='{', '.join(variants)}' "
+                         "sizes='(max-width: 640px) 220px, 168px'")
+                return match[0].replace(source[0], attrs)
             return match[0]
         alt = re.search(r'''\balt=(['"])(.*?)\1''', image[0])
         return (
@@ -576,8 +596,7 @@ def home_shell(title, content, description=''):
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-  <title>{escape(title)} | {escape(SITE['title'])}</title>
-  <meta name="description" content="{escape(description or title)}">
+  {page_metadata(title, description, '/')}
   <link rel="icon" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -610,6 +629,7 @@ def home_shell(title, content, description=''):
     <main class="home-content">
       <section aria-label="Introduction">
         <p class="hero-text">{escape(SITE['intro_text'])}</p>
+        <p class="hero-text">{escape(SITE['bio'])}</p>
       </section>
       {content}
     </main>
@@ -690,7 +710,7 @@ def render_visitor_section():
     src = SITE.get('clustrmaps_src', '').strip()
     if not src:
         return ''
-    return f"""<section id='visitors' class='content-section visitor-section'><div id='clustrmaps-widget' class='clustrmaps-widget'><script type='text/javascript' id='clustrmaps' src='{escape(src)}'></script></div></section>"""
+    return f"""<section id='visitors' class='content-section visitor-section'><div id='clustrmaps-widget' class='clustrmaps-widget'><script async fetchpriority='low' id='clustrmaps' src='{escape(src)}'></script></div></section>"""
 
 def robot_mind_highlight_html():
     return content_entry_html({
@@ -734,7 +754,8 @@ def render_demo_detail(entry):
   </div>
 </div>
 '''
-    return page_shell(entry['title'], body, entry['summary'], blog_post=True)
+    return page_shell(entry['title'], body, entry['summary'], blog_post=True,
+                      path=f"/demos/{entry['slug']}/", image=entry.get('share_image'))
 
 
 def render_home_section(section_id, title, items, kind):
@@ -748,8 +769,6 @@ def render_home_section(section_id, title, items, kind):
         meta = ''
         if kind == 'papers':
             summary_text = item['home_summary']
-        elif kind == 'projects':
-            summary_text = item['home_project_summary']
         else:
             summary_text = item['summary']
         if kind == 'papers':
@@ -775,7 +794,7 @@ def render_home_section(section_id, title, items, kind):
             meta = project_meta_html(item)
         else:
             meta = f"<div class='entry-year'>{item['date_label']}</div>"
-        cards.append(content_entry_html({**item, 'summary': summary_text, 'full_summary': False, 'lazy_image': True}, kind, meta))
+        cards.append(content_entry_html({**item, 'summary': summary_text, 'full_summary': kind == 'projects', 'lazy_image': True}, kind, meta))
         if section_id == 'papers' and kind == 'papers' and item['slug'] == '2026-11-koopman-model-based-reinforcement-learning':
             cards.append(robot_arm_project_html())
     if section_id == 'papers' and kind == 'papers':
@@ -818,6 +837,7 @@ def project_meta_html(item):
 
 def render_detail(entry):
     title = display_title(entry['title']) if entry['section'] in ('papers', 'blog') else entry['title']
+    section_label = 'News' if entry['section'] == 'miscellaneous' else entry['section'].title()
     meta_parts = [entry['date_label']]
     if entry['author']:
         meta_parts.append(entry['author'])
@@ -829,7 +849,7 @@ def render_detail(entry):
 <div class="container subpage article-page">
   <div class="row">
     <div class="col-12">
-      <div class="article-meta"><a href="/">Home</a> / <a href="/{entry['section']}/">{entry['section'].title()}</a></div>
+      <div class="article-meta"><a href="/">Home</a> / <a href="/{entry['section']}/">{section_label}</a></div>
       <h1 class="section-page-title">{escape(title)}</h1>
       <div class="article-submeta">{meta}</div>
       <div class="article-content">{entry['body_html']}</div>
@@ -838,7 +858,9 @@ def render_detail(entry):
   </div>
 </div>
 '''
-    return page_shell(title, body, entry['summary'], include_math=entry['math'], blog_post=True)
+    return page_shell(title, body, entry['summary'], include_math=entry['math'], blog_post=True,
+                      path=f"/{entry['section']}/{entry['slug']}/",
+                      image=entry['media'] if entry['section'] == 'projects' else None)
 
 
 def render_comments(entry):
@@ -874,14 +896,19 @@ def render_comments(entry):
 
 def render_home(papers, projects, blogs, misc):
     homepage_papers = [item for item in papers if item.get('homepage', True)]
+    news = next(item for item in misc if item['slug'] == 'news')
     content = f'''
       {render_home_section('papers', 'Highlighted Work', homepage_papers, 'papers')}
       {render_home_section('projects', 'Projects', projects, 'projects')}
       {render_home_section('blog', 'Blog', blogs, 'blog')}
-      {render_home_section('miscellaneous', 'Miscellaneous', misc, 'miscellaneous')}
+      <section id="miscellaneous" class="content-section news-section">
+        <h2 id="news">News</h2>
+        {news['body_html']}
+      </section>
       {render_visitor_section()}
 '''
-    return home_shell(SITE['title'], content, SITE['bio'])
+    return home_shell('Wenjian Hao | Robotics and Control',
+                      content, 'Wenjian Hao, Ph.D. candidate at Purdue University. Research on robot learning, Koopman models, reinforcement learning and control.')
 
 
 def build_list_pages(papers, projects, blogs, misc):
@@ -892,7 +919,7 @@ def build_list_pages(papers, projects, blogs, misc):
             continue
         entries = ''.join(paper_list_entry(i) for i in items)
         paper_groups.append(f"<section class='content-section grouped-section'><h2>{escape(group)}</h2>{entries}</section>")
-    write_file(ROOT / 'papers' / 'index.html', page_shell('Papers', render_grouped_list('Papers', ''.join(paper_groups)), 'Papers and publications'))
+    write_file(ROOT / 'papers' / 'index.html', page_shell('Papers', render_grouped_list('Papers', ''.join(paper_groups)), 'Papers and publications', path='/papers/'))
 
     grouped_projects = []
     for group in PROJECT_GROUPS:
@@ -900,21 +927,21 @@ def build_list_pages(papers, projects, blogs, misc):
         items = [p for p in projects if p['group'] in (group, source_group)]
         if not items:
             continue
-        entries = ''.join(content_entry_html(i, 'projects', project_meta_html(i)) for i in items)
+        entries = ''.join(content_entry_html({**i, 'full_summary': True}, 'projects', project_meta_html(i)) for i in items)
         grouped_projects.append(f"<section class='content-section grouped-section'><h2>{escape(group)}</h2>{entries}</section>")
-    write_file(ROOT / 'projects' / 'index.html', page_shell('Projects', render_grouped_list('Projects', ''.join(grouped_projects)), 'Projects'))
+    write_file(ROOT / 'projects' / 'index.html', page_shell('Projects', render_grouped_list('Projects', ''.join(grouped_projects)), 'Projects', path='/projects/'))
 
     blog_entries = ''.join(
         f"<div class='content-entry'><div class='content-entry-main'><div class='entry-title'><a href='/blog/{i['slug']}/'>{escape(display_title(i['title']))}</a></div><div class='entry-summary'>{escape(i['summary'])}</div><div class='entry-year'>{i['date_label']}</div></div></div>"
         for i in blogs
     )
-    write_file(ROOT / 'blog' / 'index.html', page_shell('Blog', render_grouped_list('Blog', blog_entries), 'Blog posts'))
+    write_file(ROOT / 'blog' / 'index.html', page_shell('Blog', render_grouped_list('Blog', blog_entries), 'Blog posts', path='/blog/'))
 
     misc_entries = ''.join(
         f"<div class='content-entry'><div class='content-entry-main'><div class='entry-title'><a href='/miscellaneous/{i['slug']}/'>{escape(i['title'])}</a></div><div class='entry-summary'>{escape(i['summary'])}</div><div class='entry-year'>{i['date_label']}</div></div></div>"
         for i in misc
     )
-    write_file(ROOT / 'miscellaneous' / 'index.html', page_shell('Miscellaneous', render_grouped_list('Miscellaneous', misc_entries), 'Miscellaneous'))
+    write_file(ROOT / 'miscellaneous' / 'index.html', page_shell('News', render_grouped_list('News', misc_entries), 'Research and robotics updates', path='/miscellaneous/'))
 
 
 def copy_static_assets():
@@ -944,9 +971,7 @@ def clean_old_outputs():
                     shutil.rmtree(item)
 
 
-def main():
-    clean_old_outputs()
-    copy_static_assets()
+def build_pages():
     papers = load_entries('papers')
     projects = load_entries('projects')
     blogs = load_entries('blog')
@@ -961,8 +986,10 @@ def main():
     for entry in load_entries('demos'):
         write_file(ROOT / 'demos' / entry['slug'] / 'index.html', render_demo_detail(entry))
 
-    write_file(ROOT / '404.html', page_shell('404', '<div class="container subpage"><div class="row"><div class="col-12"><h1 class="section-page-title">404</h1><p>Page not found.</p></div></div></div>', 'Page not found'))
+    write_file(ROOT / '404.html', page_shell('404', '<div class="container subpage"><div class="row"><div class="col-12"><h1 class="section-page-title">404</h1><p>Page not found.</p></div></div></div>', 'Page not found', path='/404.html'))
 
 
 if __name__ == '__main__':
-    main()
+    clean_old_outputs()
+    copy_static_assets()
+    build_pages()

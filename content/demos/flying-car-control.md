@@ -3,6 +3,7 @@ title: "Flying-car control with K-MBRL"
 date: 2026-12-11
 summary: "Exploring K-MBRL for midair maneuvers, collision avoidance, and soft landings in simulation."
 media: "/demos/media/flying-car-cliff.gif"
+share_image: "/demos/media/flying-car-2x2.webp"
 media_alt: "K-MBRL simulation of a vehicle recovering after going over a cliff"
 media_natural: true
 ---

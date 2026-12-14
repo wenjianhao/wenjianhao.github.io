@@ -4,6 +4,7 @@ date: 2020-10-01T00:00:00Z
 project_period: "2020-10 to 2021-07"
 author: Wenjian Hao
 project_group: "Funded Research Projects"
+summary: "VIPR-GS uses virtual prototypes to test autonomous ground vehicles and identify design problems before deployment."
 media: "/projects/media/vipr-gs.png"
 ---
 

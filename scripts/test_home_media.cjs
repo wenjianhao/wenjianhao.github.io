@@ -37,6 +37,9 @@ function setup({observer = true, saveData = false} = {}) {
   const context = {
     document: {querySelectorAll: () => images, baseURI: 'http://localhost/'},
     navigator: {connection: {saveData}}, innerHeight: 600, URL, window,
+    setTimeout: callback => { events.timeout = callback; return 1; },
+    clearTimeout: () => { delete events.timeout; },
+    requestAnimationFrame: callback => callback(),
     addEventListener: (name, callback) => { events[name] = callback; },
   };
   if (observer) {
@@ -71,6 +74,30 @@ const saver = setup({saveData: true});
 saver.enter([0, 1, 2]);
 saver.images[0].finish();
 assert.deepEqual(saver.starts, [0, 1], 'Data Saver keeps one active request');
+
+const delayed = setup();
+delayed.enter([0, 1, 2]);
+delayed.events.timeout();
+assert.deepEqual(delayed.starts, [0, 1], 'A slow first GIF must not block other visible GIFs');
+delayed.images[0].top = -1800;
+delayed.images[1].top = -1200;
+delayed.images[2].top = -1000;
+delayed.images[3].top = 50;
+delayed.enter([3]);
+assert.deepEqual(delayed.starts, [0, 1, 3], 'Scrolling past a full queue should start the new visible GIF');
+assert.match(delayed.images[0].currentSrc, /poster-0/);
+delayed.images[0].top = 10;
+delayed.enter([0]);
+assert.deepEqual(delayed.starts, [0, 1, 3, 0], 'Scroll back resumes an interrupted GIF');
+
+const near = setup();
+near.images[1].top = 690;
+near.enter([0, 1]);
+near.events.timeout();
+assert.deepEqual(near.starts, [0], 'Only visible GIFs can bypass a slow first request');
+near.images[1].top = 590;
+near.events.scroll();
+assert.deepEqual(near.starts, [0, 1]);
 
 const fallback = setup({observer: false});
 assert.deepEqual(fallback.starts, [0]);
