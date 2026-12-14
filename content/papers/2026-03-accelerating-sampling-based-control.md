@@ -26,7 +26,7 @@ This paper presents an efficient model predictive path integral (MPPI) control f
 
 ##### Demo
 
-<video controls muted loop playsinline preload="none" poster="/papers/media/mppi-dk-web.jpg" style="display: block; width: 100%; max-width: 760px; height: auto; border-radius: 8px; margin: 18px auto;">
+<video controls muted loop playsinline preload="none" poster="/papers/media/mppi-dk-web.jpg" style="display: block; width: 100%; max-width: 760px; height: auto; margin: 18px auto;">
   <source src="/papers/media/mppi-dk-web.mp4" type="video/mp4">
   Your browser does not support the video tag.
 </video>

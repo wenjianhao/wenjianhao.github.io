@@ -36,7 +36,7 @@ For the fast-varying case (γ = 6), the circles show the model's one-step predic
 
 Full comparison across both rates of change, including prediction errors:
 
-<video controls muted loop playsinline preload="none" poster="/papers/media/gamma-comparison-web.jpg" style="display: block; width: 100%; max-width: 760px; height: auto; border-radius: 8px; margin: 18px auto;">
+<video controls muted loop playsinline preload="none" poster="/papers/media/gamma-comparison-web.jpg" style="display: block; width: 100%; max-width: 760px; height: auto; margin: 18px auto;">
   <source src="/papers/media/gamma-comparison-web.mp4" type="video/mp4">
   Your browser does not support the video tag.
 </video>

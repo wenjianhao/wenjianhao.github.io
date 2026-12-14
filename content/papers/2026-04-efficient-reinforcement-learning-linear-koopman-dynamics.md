@@ -27,7 +27,7 @@ This paper presents an online model-based reinforcement learning framework for o
 
 ##### Demo
 
-<video controls muted loop playsinline preload="none" poster="/papers/media/pgdk-tro-web.jpg" style="display: block; width: 100%; max-width: 760px; height: auto; border-radius: 8px; margin: 18px auto;">
+<video controls muted loop playsinline preload="none" poster="/papers/media/pgdk-tro-web.jpg" style="display: block; width: 100%; max-width: 760px; height: auto; margin: 18px auto;">
   <source src="/papers/media/pgdk-tro-web.mp4" type="video/mp4">
   Your browser does not support the video tag.
 </video>
