@@ -713,7 +713,7 @@ def render_visitor_section():
     return f"""<section id='visitors' class='content-section visitor-section'><div id='clustrmaps-widget' class='clustrmaps-widget'><script async fetchpriority='low' id='clustrmaps' src='{escape(src)}'></script></div></section>"""
 
 def rm1_grasp_highlight_html():
-    title = 'Vision-based grasping with RM1'
+    title = 'Vision-based grasping with robot mind 1 (RM1)'
     return content_entry_html({
         'title': title,
         'summary': (
