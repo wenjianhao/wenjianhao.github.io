@@ -712,6 +712,23 @@ def render_visitor_section():
         return ''
     return f"""<section id='visitors' class='content-section visitor-section'><div id='clustrmaps-widget' class='clustrmaps-widget'><script async fetchpriority='low' id='clustrmaps' src='{escape(src)}'></script></div></section>"""
 
+def rm1_grasp_highlight_html():
+    title = 'Vision-based grasping with RM1'
+    return content_entry_html({
+        'title': title,
+        'summary': (
+            'RM1 uses vision to grasp moving or irregularly shaped objects. '
+            'In this restaurant simulation, it autonomously selects its left hand for the mug and bowl, '
+            'its right for the apple, and both hands to carry the tray.'
+        ),
+        'media': '/home-media/rm1-restaurant-grasp.gif',
+        'media_alt': 'RM1 clears a restaurant table and carries the loaded tray to a cart in simulation',
+        'media_natural': True,
+        'entry_class': 'robot-mind-highlight',
+        'full_summary': True,
+    }, 'papers', title=title)
+
+
 def robot_mind_highlight_html():
     return content_entry_html({
         'title': 'Robot Mind 1',
@@ -798,8 +815,7 @@ def render_home_section(section_id, title, items, kind):
         if section_id == 'papers' and kind == 'papers' and item['slug'] == '2026-11-koopman-model-based-reinforcement-learning':
             cards.append(robot_arm_project_html())
     if section_id == 'papers' and kind == 'papers':
-        cards.insert(0, robot_mind_highlight_html())
-        cards.insert(1, flying_car_highlight_html())
+        cards[:0] = [rm1_grasp_highlight_html(), robot_mind_highlight_html(), flying_car_highlight_html()]
     return f"<section id='{section_id}' class='content-section'><h2>{escape(title)}</h2>{''.join(cards)}</section>"
 
 
